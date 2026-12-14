@@ -7,16 +7,19 @@ here = pathlib.Path(__file__).parent
 with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome")
     pg = b.new_page(viewport={"width": 846, "height": 900}, device_scale_factor=2)
-    pg.goto((here / "layout.html").as_uri())
-    pg.wait_for_selector("body[data-ready]")
+    for theme in ("dark", "light"):
+        pg.goto("about:blank")  # a hash-only change would not reload the page
+        pg.goto((here / "layout.html").as_uri() + f"#{theme}")
+        pg.wait_for_selector("body[data-ready]")
+        pg.locator("#page").screenshot(path=here / f"full-{theme}.png")
     links = pg.evaluate("""[...document.querySelectorAll('[data-href]')].map(e=>{const r=e.getBoundingClientRect();
       return [r.x,r.y,r.right,r.bottom].map(v=>Math.round(v*2)).concat(e.dataset.href,e.dataset.alt)})""")
-    pg.locator("#page").screenshot(path=here / "full.png")
     b.close()
 
-im = Image.open(here / "full.png").convert("L")
-W, H = im.size
-for f in here.glob("s[0-9][0-9].png"):
+ims = {"s": Image.open(here / "full-light.png").convert("L"), "d": Image.open(here / "full-dark.png").convert("L")}
+W, H = ims["s"].size
+assert ims["d"].size == (W, H)
+for f in here.glob("[sd][0-9][0-9].png"):
     f.unlink()
 tags = []
 INTRO = "daziusm: building things that live on the internet"
@@ -27,9 +30,10 @@ PROJECTS = ("Developer working on web apps, bots, and whatever else sounds inter
             "nimbusrev.xyz (event builder), contributor with NimbusFpsUnlocker.")
 
 def cut(x0, y0, x1, y1, href=None, alt=""):
-    name = f"s{len(tags):02}.png"
-    im.crop((x0, y0, x1, y1)).save(here / name, optimize=True)
-    img = f'<img src="readme/{name}" width="{(x1 - x0) * 100 / W:.4f}%" align="top" alt="{html.escape(alt)}">'
+    n = f"{len(tags):02}.png"
+    for prefix, im in ims.items():
+        im.crop((x0, y0, x1, y1)).save(here / (prefix + n), optimize=True)
+    img = f'<picture><source media="(prefers-color-scheme: dark)" srcset="readme/d{n}"><img src="readme/s{n}" width="{(x1 - x0) * 100 / W:.4f}%" align="top" alt="{html.escape(alt)}"></picture>'
     # every piece is linked: GitHub would otherwise link it to the raw image file
     tags.append(f'<a href="{href or "https://github.com/Daziusm"}">{img}</a>')
 
