@@ -1,5 +1,5 @@
 """Render layout.html and cut it into linked images. Needs: pip install playwright pillow, plus Chrome."""
-import html, pathlib
+import hashlib, html, pathlib
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
@@ -19,7 +19,7 @@ with sync_playwright() as p:
 ims = {"s": Image.open(here / "full-light.png").convert("L"), "d": Image.open(here / "full-dark.png").convert("L")}
 W, H = ims["s"].size
 assert ims["d"].size == (W, H)
-for f in here.glob("[sd][0-9][0-9].png"):
+for f in here.glob("[sd][0-9][0-9]*.png"):
     f.unlink()
 tags = []
 INTRO = "daziusm: building things that live on the internet"
@@ -30,10 +30,14 @@ PROJECTS = ("Developer working on web apps, bots, and whatever else sounds inter
             "nimbusrev.xyz (event builder), contributor with NimbusFPSUnlocker.")
 
 def cut(x0, y0, x1, y1, href=None, alt=""):
-    n = f"{len(tags):02}.png"
+    name = {}
     for prefix, im in ims.items():
-        im.crop((x0, y0, x1, y1)).save(here / (prefix + n), optimize=True)
-    img = f'<picture><source media="(prefers-color-scheme: dark)" srcset="readme/d{n}"><img src="readme/s{n}" width="{(x1 - x0) * 100 / W:.4f}%" align="top" alt="{html.escape(alt)}"></picture>'
+        piece = im.crop((x0, y0, x1, y1))
+        # GitHub caches images by URL, so changed pictures need new names or old and new pieces mix
+        digest = hashlib.sha1(repr(piece.size).encode() + piece.tobytes()).hexdigest()[:8]
+        name[prefix] = f"{prefix}{len(tags):02}-{digest}.png"
+        piece.save(here / name[prefix], optimize=True)
+    img = f'<picture><source media="(prefers-color-scheme: dark)" srcset="readme/{name["d"]}"><img src="readme/{name["s"]}" width="{(x1 - x0) * 100 / W:.4f}%" align="top" alt="{html.escape(alt)}"></picture>'
     # every piece is linked: GitHub would otherwise link it to the raw image file
     tags.append(f'<a href="{href or "https://github.com/Daziusm"}">{img}</a>')
 
