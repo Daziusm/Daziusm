@@ -27,7 +27,7 @@ PROJECTS = ("Developer working on web apps, bots, and whatever else sounds inter
             "Projects: wimd.net (owner), moderation, voice tools, automod and logging in one Discord bot; "
             "bunnii.lol (owner), bio, socials, music and Discord on one page; "
             "vanille.pw (owner and developer), Roblox external; "
-            "nimbusrev.xyz (event builder), contributor with NimbusFpsUnlocker.")
+            "nimbusrev.xyz (event builder), contributor with NimbusFPSUnlocker.")
 
 def cut(x0, y0, x1, y1, href=None, alt=""):
     n = f"{len(tags):02}.png"
