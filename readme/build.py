@@ -21,6 +21,11 @@ W, H = ims["s"].size
 assert ims["d"].size == (W, H)
 for f in here.glob("[sd][0-9][0-9]*.png"):
     f.unlink()
+# The dark version is light ink on transparency, so it takes on whichever dark background GitHub shows.
+BLACK, WHITE, INK = 24, 235, (240, 246, 252)  # layout background, layout white, GitHub's light text
+alpha = ims["d"].point(lambda v: max(0, min(255, round((v - BLACK) * 255 / (WHITE - BLACK)))))
+ims["d"] = Image.new("RGBA", (W, H), INK + (0,))
+ims["d"].putalpha(alpha)
 tags = []
 INTRO = "daziusm: building things that live on the internet"
 PROJECTS = ("Developer working on web apps, bots, and whatever else sounds interesting. "
