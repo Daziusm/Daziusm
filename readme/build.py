@@ -32,7 +32,7 @@ PROJECTS = ("Developer working on web apps, bots, and whatever else sounds inter
             "Projects: wimd.net (owner), moderation, voice tools, automod and logging in one Discord bot; "
             "bunnii.lol (owner), bio, socials, music and Discord on one page; "
             "vanille.pw (owner and developer), Roblox external; "
-            "nimbusrev.xyz (event builder), contributor with NimbusFPSUnlocker.")
+            "chronorev.com (event builder), contributor with ChronoFPSUnlocker.")
 
 def cut(x0, y0, x1, y1, href=None, alt=""):
     name = {}
@@ -68,6 +68,6 @@ cut(0, y, W, H)
 text = " · ".join(f"[{t}]({u})" for t, u in [
     ("website", "https://daziusm.com"), ("wimd.net", "https://wimd.net"),
     ("bunnii.lol", "https://bunnii.lol"), ("vanille.pw", "https://vanille.pw"),
-    ("nimbusrev.xyz", "https://nimbusrev.xyz")])
+    ("chronorev.com", "https://www.chronorev.com")])
 (here.parent / "README.md").write_text(f"<p>{''.join(tags)}</p>\n\n{text}\n", encoding="utf-8")
 print(len(tags), "pieces", W, H)
